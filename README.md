@@ -53,7 +53,7 @@ Settings are controls (`configure()`, or `getUiDescriptor()` and `setControlValu
 | `transpose` | 0 | Semitones, -24 to 24 |
 | `volume` | 0 | dB, -30 to 12 |
 
-`resetCursor()` makes the next note sing the first syllable again. `watch(listener)` reports the vocal-tract areas, pitch and level (about 60 times a second) while subscribed.
+`resetCursor()` makes the next note sing the first syllable again. `singLyrics(text)` sings words handed over by a lyric input (such as harmoneasy's Lyrics output) from the next note, without changing or saving the typed lyrics; `singLyrics(undefined)` gives them back. `watch(listener)` reports the vocal-tract areas, pitch and level (about 60 times a second) while subscribed.
 
 ## How it loads
 

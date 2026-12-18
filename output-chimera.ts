@@ -78,6 +78,8 @@ export default class OutputChimera extends EventTarget {
 	#destroyed = false
 	#watchers = 0
 	#error?: string
+	/** Words from a lyric input, sung in place of the typed lyrics without changing them. */
+	#live?: string
 	#gui?: { element: HTMLElement; destroy(): void }
 
 	get isConnected(): boolean {
@@ -173,7 +175,7 @@ export default class OutputChimera extends EventTarget {
 			return
 		}
 		this.#singer.setSyllables(
-			lyricsToSyllables(this.#settings.lyrics, this.#settings.lang),
+			lyricsToSyllables(this.#live ?? this.#settings.lyrics, this.#settings.lang),
 			cursor
 		)
 		this.dispatchEvent(new Event(EVENT_SYLLABLES))
@@ -321,6 +323,24 @@ export default class OutputChimera extends EventTarget {
 			this.#loadDictionary()
 		}
 		this.dispatchEvent(new Event(EVENT_CONFIGURATION_CHANGED))
+	}
+
+	/** Words a lyric input (such as a Lyrics node) hands over, if any. */
+	get liveLyrics(): string | undefined {
+		return this.#live
+	}
+
+	/**
+	 * Sing these words from the next note, in place of the typed lyrics, which stay as they are:
+	 * nothing is saved and no configuration changes. Undefined gives the typed lyrics back.
+	 */
+	singLyrics(text: string | undefined): void {
+		const next = text?.trim() ? text : undefined
+		if (next === this.#live || this.#destroyed) {
+			return
+		}
+		this.#live = next
+		this.#resyllabify(0)
 	}
 
 	/** The next note sings the first syllable again. */
